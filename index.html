@@ -34,9 +34,37 @@ td,th{border-color:var(--line)}
 .empty strong,.card-head h2,.section-title{color:#f3f7f5}
 .profile{color:#c2d0ca}
 </style>
+
+<style>
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:#080d0c;color:#f3f7f5}
+.auth-card{width:min(100%,420px);background:#111a17;border:1px solid #20312c;border-radius:20px;padding:30px;box-shadow:0 20px 60px #0006}
+.auth-brand{font-size:24px;font-weight:900;letter-spacing:.1em;color:#fff}.auth-brand span{color:#20b894}
+.auth-sub{color:#9aaca6;font-size:13px;line-height:1.5;margin:8px 0 24px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:20px}.auth-tabs button{flex:1;border:1px solid #294139;background:#0b1310;color:#a9bbb4;border-radius:9px;padding:10px;font-weight:700}.auth-tabs button.active{background:#15352c;color:#65dfbf;border-color:#24634f}
+.auth-field{display:grid;gap:7px;margin:13px 0}.auth-field label{font-size:12px;color:#b7c8c1;font-weight:700}.auth-field input{width:100%;padding:12px;border:1px solid #2b4139;border-radius:9px;background:#0b1310;color:#fff;outline-color:#107a6a}
+.auth-message{font-size:12px;line-height:1.5;color:#a8d9c9;min-height:18px;margin:12px 0}.auth-error{color:#ff9999}.auth-foot{font-size:11px;color:#71857d;margin-top:18px;line-height:1.5}
+.auth-screen[hidden]{display:none!important}.app.authenticated{display:grid}
+#logoutBtn{border:1px solid var(--line);background:#18251f;color:#c6d8d0;border-radius:8px;padding:7px 10px;font-size:12px;margin-left:4px}
+@media(max-width:650px){.app.authenticated{display:block}}
+</style>
 </head>
+
 <body>
-<div class="app">
+<section class="auth-screen" id="authScreen">
+ <div class="auth-card">
+  <div class="auth-brand">GÊNESIS<span>.</span></div>
+  <p class="auth-sub">Sua gestão começa aqui. Entre na sua conta ou crie uma para acompanhar seu negócio de qualquer lugar.</p>
+  <div class="auth-tabs"><button type="button" id="loginTab" class="active">Entrar</button><button type="button" id="registerTab">Criar conta</button></div>
+  <form id="authForm">
+   <div class="auth-field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="seu@email.com"></div>
+   <div class="auth-field"><label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div>
+   <button class="primary" id="authSubmit" type="submit" style="width:100%;padding:13px">Entrar</button>
+  </form>
+  <div class="auth-message" id="authMessage" aria-live="polite"></div>
+  <div class="auth-foot">Seus registros ficam vinculados à sua conta. Não compartilhe sua senha.</div>
+ </div>
+</section>
+<div class="app" id="mainApp">
 <aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-mark">G</div><div><div class="brand-name">GÊNESIS</div><div class="brand-sub">Gestão inteligente</div></div></div>
   <div><div class="nav-label">MENU PRINCIPAL</div><nav class="nav">
@@ -49,7 +77,7 @@ td,th{border-color:var(--line)}
   <div class="side-note"><strong>Seu negócio. Seu controle.</strong><br>Organize suas finanças e acompanhe o crescimento do seu negócio.</div>
 </aside>
 <main class="main">
-<header class="top"><div><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu">☰</button><span class="eyebrow">PAINEL DO EMPREENDEDOR</span><h1 id="pageTitle">Visão geral</h1></div><div class="profile"><label for="periodFilter">Mês:</label><input id="periodFilter" type="month" aria-label="Selecionar mês" style="border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;color:var(--ink)"><div class="avatar">E</div><span>Meu negócio</span></div></header>
+<header class="top"><div><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu">☰</button><span class="eyebrow">PAINEL DO EMPREENDEDOR</span><h1 id="pageTitle">Visão geral</h1></div><div class="profile"><label for="periodFilter">Mês:</label><input id="periodFilter" type="month" aria-label="Selecionar mês" style="border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;color:var(--ink)"><div class="avatar">E</div><span id="userLabel">Minha conta</span><button id="logoutBtn" type="button">Sair</button></div></header>
 <section class="page active" id="dashboard">
 <p class="welcome">Aqui está o resumo financeiro do mês selecionado. Use o seletor no topo para consultar outros meses.</p>
 <div class="grid">
@@ -111,10 +139,88 @@ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',(
 document.getElementById('saleForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const product=state.products.find(p=>p.id===f.get('productId'));if(!product){alert('Cadastre ou selecione um produto.');return}const qty=Number(f.get('qty')),unitPrice=Number(f.get('unitPrice'));state.sales.push({productId:product.id,name:product.name,amount:unitPrice*qty,unitPrice,unitCost:product.unitCost,costTotal:product.unitCost*qty,qty,date:f.get('date'),created:Date.now()});e.target.reset();e.target.elements.qty.value=1;e.target.elements.date.value=today();updateSalePreview();save()});
 document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);state.expenses.push({name:f.get('name'),amount:Number(f.get('amount')),category:f.get('category'),date:f.get('date'),created:Date.now()});e.target.reset();e.target.elements.date.value=today();save()});
 document.getElementById('goalForm').addEventListener('submit',e=>{e.preventDefault();state.goal=Number(new FormData(e.target).get('goal'));save()});
-document.getElementById('costForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),unit=Number(f.get('cost'))/Number(f.get('qty')),price=Number(f.get('price')),name=f.get('name').trim();if(state.products.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('Já existe um produto com esse nome. Edite o cadastro existente.');return}state.products.push({id:'p'+Date.now(),name,unitCost:unit,unitPrice:price});e.target.reset();document.getElementById('costResult').innerHTML='Produto salvo! Custo por unidade: <strong>'+money(unit)+'</strong>. Ele já pode ser selecionado ao registrar vendas.';save()});
+document.getElementById('costForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),unit=Number(f.get('cost'))/Number(f.get('qty')),price=Number(f.get('price')),name=f.get('name').trim();if(state.products.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('Já existe um produto com esse nome. Edite o cadastro existente.');return}state.products.push({id:crypto.randomUUID(),name,unitCost:unit,unitPrice:price});e.target.reset();document.getElementById('costResult').innerHTML='Produto salvo! Custo por unidade: <strong>'+money(unit)+'</strong>. Ele já pode ser selecionado ao registrar vendas.';save()});
 function updateSalePreview(){const p=state.products.find(p=>p.id===document.getElementById('saleProduct').value),q=Number(document.getElementById('saleQty').value)||0,price=Number(document.getElementById('saleUnitPrice').value)||0;document.getElementById('saleTotal').value=money(q*price)}
 function refreshProductOptions(){const s=document.getElementById('saleProduct'),old=s.value;s.innerHTML='<option value="">Selecione um produto</option>'+state.products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · custo '+money(p.unitCost)+'</option>').join('');if(state.products.some(p=>p.id===old))s.value=old;else if(state.products.length===1)s.value=state.products[0].id;const p=state.products.find(p=>p.id===s.value);if(p)document.getElementById('saleUnitPrice').value=p.unitPrice;updateSalePreview()}
 document.getElementById('saleProduct').addEventListener('change',()=>{const p=state.products.find(p=>p.id===document.getElementById('saleProduct').value);document.getElementById('saleUnitPrice').value=p?p.unitPrice:'';updateSalePreview()});document.getElementById('saleQty').addEventListener('input',updateSalePreview);document.getElementById('saleUnitPrice').addEventListener('input',updateSalePreview);
 const oldSave=save;save=function(){localStorage.setItem(KEY,JSON.stringify(state));refreshProductOptions();render()};refreshProductOptions();render();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const SUPABASE_URL='https://pekzrfjgnzxvyhwzrbwk.supabase.co';
+ const SUPABASE_KEY='sb_publishable_L46eeQljjV7x8bOaP7LaHg_Hl6zH5mU';
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ let authMode='login', syncing=false;
+ const screen=document.getElementById('authScreen'), app=document.getElementById('mainApp');
+ const msg=document.getElementById('authMessage'), submit=document.getElementById('authSubmit');
+ function message(t,error){msg.textContent=t||'';msg.classList.toggle('auth-error',!!error)}
+ function setMode(mode){authMode=mode;document.getElementById('loginTab').classList.toggle('active',mode==='login');document.getElementById('registerTab').classList.toggle('active',mode==='register');submit.textContent=mode==='login'?'Entrar':'Criar minha conta';document.getElementById('authPassword').autocomplete=mode==='login'?'current-password':'new-password';message('')}
+ document.getElementById('loginTab').addEventListener('click',()=>setMode('login'));
+ document.getElementById('registerTab').addEventListener('click',()=>setMode('register'));
+ async function loadCloud(){
+   const [p,s,e,g]=await Promise.all([
+    client.from('products').select('*').order('created_at'),
+    client.from('sales').select('*').order('created_at'),
+    client.from('expenses').select('*').order('created_at'),
+    client.from('goals').select('*').order('month')
+   ]);
+   for(const x of [p,s,e,g])if(x.error)throw x.error;
+   const cloudEmpty=!(p.data.length||s.data.length||e.data.length||g.data.length);
+   const local=JSON.parse(localStorage.getItem(KEY)||'{"sales":[],"expenses":[],"products":[],"goal":0}');
+   if(cloudEmpty&&(local.products?.length||local.sales?.length||local.expenses?.length||local.goal)){
+     if(confirm('Encontramos dados salvos neste navegador. Deseja importar esses registros para esta conta?')){
+       state=local;state.products=(state.products||[]).map(x=>({...x,id:crypto.randomUUID()}));
+       state.sales=state.sales||[];state.expenses=state.expenses||[];await syncCloud();
+     }else state={products:[],sales:[],expenses:[],goal:0};
+   }else{
+     const productMap=new Map(p.data.map(x=>[x.id,x]));
+     state.products=p.data.map(x=>({id:x.id,name:x.name,unitCost:Number(x.unit_cost),unitPrice:Number(x.unit_price)}));
+     state.sales=s.data.map(x=>({productId:x.product_id,name:x.product_name,qty:Number(x.quantity),unitPrice:Number(x.unit_price),unitCost:Number(x.unit_cost),amount:Number(x.total_amount),costTotal:Number(x.cost_total),date:x.sale_date,created:new Date(x.created_at).getTime()}));
+     state.expenses=e.data.map(x=>({name:x.name,amount:Number(x.amount),category:x.category||'Outros',date:x.expense_date,created:new Date(x.created_at).getTime()}));
+     const currentMonth=new Date();currentMonth.setDate(1);const month=currentMonth.toISOString().slice(0,10);
+     const goalRow=g.data.find(x=>x.month===month)||g.data[g.data.length-1];
+     state.goal=goalRow?Number(goalRow.target):0;
+   }
+   localStorage.setItem(KEY,JSON.stringify(state));refreshProductOptions();render();
+ }
+ async function syncCloud(){
+   if(syncing)return;syncing=true;
+   try{
+    const tables=['sales','expenses','products','goals'];
+    for(const table of tables){const {error}=await client.from(table).delete().not('id','is',null);if(error)throw error}
+    if(state.products.length){const rows=state.products.map(p=>({id:p.id,user_id:currentUser.id,name:p.name,unit_cost:p.unitCost,unit_price:p.unitPrice}));const {error}=await client.from('products').insert(rows);if(error)throw error}
+    if(state.sales.length){const rows=state.sales.map(s=>({user_id:currentUser.id,product_id:state.products.some(p=>p.id===s.productId)?s.productId:null,product_name:s.name,quantity:s.qty,unit_price:s.unitPrice??(s.amount/s.qty),unit_cost:s.unitCost??(s.qty?s.costTotal/s.qty:0),total_amount:s.amount,cost_total:s.costTotal||0,sale_date:s.date}));const {error}=await client.from('sales').insert(rows);if(error)throw error}
+    if(state.expenses.length){const rows=state.expenses.map(e=>({user_id:currentUser.id,name:e.name,amount:e.amount,category:e.category,expense_date:e.date}));const {error}=await client.from('expenses').insert(rows);if(error)throw error}
+    if(state.goal){const d=new Date();d.setDate(1);const {error}=await client.from('goals').upsert({user_id:currentUser.id,month:d.toISOString().slice(0,10),target:state.goal},{onConflict:'user_id,month'});if(error)throw error}
+    localStorage.setItem(KEY,JSON.stringify(state));
+   }catch(err){console.error(err);alert('Não foi possível sincronizar os dados: '+(err.message||'erro desconhecido'))}
+   finally{syncing=false}
+ }
+ let currentUser=null;
+ window.save=async function(){localStorage.setItem(KEY,JSON.stringify(state));refreshProductOptions();render();await syncCloud()};
+ document.getElementById('authForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();submit.disabled=true;submit.textContent='Aguarde...';message('');
+  const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+  try{
+   if(authMode==='register'){
+    const {data,error}=await client.auth.signUp({email,password});if(error)throw error;
+    if(data.session){message('Conta criada! Entrando...');}
+    else{message('Cadastro iniciado! Confira seu e-mail para confirmar a conta e depois entre.');setMode('login')}
+   }else{
+    const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
+   }
+  }catch(err){message(err.message||'Não foi possível concluir. Confira os dados.',true)}
+  finally{submit.disabled=false;submit.textContent=authMode==='login'?'Entrar':'Criar minha conta'}
+ });
+ document.getElementById('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut()});
+ client.auth.onAuthStateChange(async(event,session)=>{
+  if(session?.user){
+   currentUser=session.user;screen.hidden=true;app.classList.add('authenticated');document.getElementById('userLabel').textContent=session.user.email||'Minha conta';
+   try{await loadCloud()}catch(err){console.error(err);alert('Erro ao carregar seus dados: '+(err.message||''));}
+  }else{currentUser=null;app.classList.remove('authenticated');screen.hidden=false;setMode('login')}
+ });
+})();
 </script>
 </body></html>
